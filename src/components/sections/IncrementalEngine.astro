@@ -1,0 +1,30 @@
+---
+import Section from '../layout/Section.astro';
+import Container from '../layout/Container.astro';
+import IncrementalEngineDiagram, { DEFAULT_INCREMENTAL_SCENARIO } from '@/components/diagrams/concepts/IncrementalEngine.astro';
+---
+
+<Section id="incremental-engine" padY="xl">
+  <Container>
+    <div class="max-w-3xl mb-12">
+      <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-3">
+        2,410 TASKS <span class="text-accentWarm">&Delta;</span> 18,074 CHECKS <span class="text-accentWarm">&Delta;</span> 68% CACHED
+      </p>
+      <h2 class="text-text mb-4 tracking-tight">
+        Incremental by default. <span class="italic-emphasis">Every run.</span>
+      </h2>
+      <p class="text-lg text-textMuted font-light">
+        Converge tracks every task's inputs, outputs, and check signatures. Unchanged work is reused &mdash; only the deltas re-run.
+      </p>
+    </div>
+
+    <IncrementalEngineDiagram scenario={DEFAULT_INCREMENTAL_SCENARIO} />
+
+    <p class="font-mono text-xs uppercase tracking-widest text-textDim mt-6 max-w-[880px]">
+      <span class="text-statusOk">&check;</span> cached &middot;
+      <span class="text-statusDelta">&Delta;</span> changed &middot;
+      <span class="text-accentWarm">&times;</span> removed
+      <span class="text-text ml-2">&middot;</span> hover the diagram to see the engine think
+    </p>
+  </Container>
+</Section>

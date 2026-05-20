@@ -1,0 +1,56 @@
+---
+import Section from '../layout/Section.astro';
+import Container from '../layout/Container.astro';
+import CrashResume from '@/components/diagrams/motifs/CrashResume.astro';
+import LongRunningLoop from '@/components/diagrams/motifs/LongRunningLoop.astro';
+import CheckPasses from '@/components/diagrams/motifs/CheckPasses.astro';
+
+const columns = [
+  {
+    eyebrow: 'RELIABLE',
+    headline: 'Atomic checkpoints land on disk.',
+    body: 'Kill the process, restart, and Converge picks up exactly where it left off &mdash; even hours into a run.',
+    motif: 'crash-resume',
+  },
+  {
+    eyebrow: 'AUTONOMOUS',
+    headline: 'Runs for hours without supervision.',
+    body: 'Typed repair strategies catch the common failures before the agent ever sees them.',
+    motif: 'long-running',
+  },
+  {
+    eyebrow: 'VERIFIABLE',
+    headline: 'Every step proves itself.',
+    body: 'The agent has latitude on how to solve the problem; zero latitude on whether the predicate passes.',
+    motif: 'check-passes',
+  },
+];
+---
+
+<Section id="feature-triad" padY="lg">
+  <Container>
+    <div class="max-w-3xl mb-12">
+      <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-3">
+        RELIABLE <span class="text-accentWarm">&middot;</span> AUTONOMOUS <span class="text-accentWarm">&middot;</span> VERIFIABLE
+      </p>
+      <h2 class="text-text tracking-tight">
+        Reliable. Autonomous. <span class="italic-emphasis-strong">Verifiable.</span>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-10">
+      {columns.map((col) => (
+        <div>
+          <div class="mb-4">
+            {col.motif === 'crash-resume' && <CrashResume />}
+            {col.motif === 'long-running' && <LongRunningLoop />}
+            {col.motif === 'check-passes' && <CheckPasses />}
+          </div>
+          <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-2">{col.eyebrow}</p>
+          <h3 class="text-text text-3xl font-light tracking-tight leading-tight mb-3">{col.headline}</h3>
+          <p class="text-textMuted leading-relaxed font-light" set:html={col.body}></p>
+        </div>
+      ))}
+    </div>
+  </Container>
+</Section>

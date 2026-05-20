@@ -1,0 +1,88 @@
+---
+import Section from '../layout/Section.astro';
+import Container from '../layout/Container.astro';
+
+const recentRuns = [
+  { glyph: 'ok',    label: 'fullstack-app',      meta: '12m 04s · 32 tasks · ALL PASS' },
+  { glyph: 'ok',    label: 'deep-research',      meta: '47m 18s · 18 tasks · ALL PASS' },
+  { glyph: 'delta', label: 'autonomous-pentest', meta: '1h 22m · 248 tasks · 3 FAILED · 3 RECOVERED' },
+  { glyph: 'live',  label: 'flutter-app',        meta: '8m 41s · 24 tasks · 18 DONE · 6 IN-FLIGHT' },
+  { glyph: 'ok',    label: 'hello-world',        meta: '00m 11s · 2 tasks · ALL PASS' },
+];
+
+// Sparkline bar heights (0–1, 8 bars). Last bar pulses to suggest "now".
+const sparkBars = [0.55, 0.40, 0.70, 0.50, 0.85, 0.65, 0.95, 0.78];
+---
+
+<Section id="insight" padY="xl">
+  <Container>
+    <div class="max-w-3xl mb-12">
+      <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-3">
+        24 rec/s <span class="text-accentWarm">&middot;</span> &Delta; LIVE <span class="text-accentWarm">&middot;</span> CHECKPOINTS ON DISK
+      </p>
+      <h2 class="text-text mb-4 tracking-tight">
+        Watch your runs <span class="italic-emphasis">converge.</span>
+      </h2>
+      <p class="text-lg text-textMuted font-light">
+        Every task writes its journal as it goes. Tail the log, diff the outputs, or kill the run mid-flight &mdash; everything is plain files you can <code class="font-mono text-text">cat</code>.
+      </p>
+    </div>
+
+    <div class="bg-bgElev border border-border p-6 lg:p-8">
+      <div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-8">
+
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-4">Recent runs</p>
+          <div class="bg-bg border border-border divide-y divide-border">
+            {recentRuns.map((run) => (
+              <div class="flex items-baseline gap-3 px-4 py-3 font-mono text-sm">
+                {run.glyph === 'ok' && <span class="text-statusOk w-3 inline-block" aria-hidden="true">&check;</span>}
+                {run.glyph === 'delta' && <span class="text-statusDelta w-3 inline-block" aria-hidden="true">&Delta;</span>}
+                {run.glyph === 'live' && <span class="text-statusLive w-3 inline-block animate-pulse" aria-hidden="true">&#x25CF;</span>}
+                <span class="text-text">{run.label}</span>
+                <span class="ml-auto text-textDim text-xs uppercase tracking-widest">{run.meta}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-4">This week</p>
+          <div class="bg-bg border border-border p-4 space-y-5">
+            <div>
+              <div class="flex items-baseline justify-between">
+                <p class="font-mono text-2xl text-text">94<span class="text-textDim text-lg">%</span></p>
+                <div class="flex items-end gap-[3px] h-8" aria-hidden="true">
+                  {sparkBars.map((h, i) => (
+                    <span
+                      class={`w-[5px] ${i === sparkBars.length - 1 ? 'bg-statusOk animate-pulse' : 'bg-statusOk/70'}`}
+                      style={`height: ${Math.round(h * 100)}%`}
+                    ></span>
+                  ))}
+                </div>
+              </div>
+              <p class="font-mono text-xs uppercase tracking-widest text-textDim mt-1">FIRST-PASS RATE</p>
+            </div>
+            <div>
+              <p class="font-mono text-2xl text-text">2,410</p>
+              <p class="font-mono text-xs uppercase tracking-widest text-textDim mt-1">TASKS RUN</p>
+            </div>
+            <div>
+              <p class="font-mono text-2xl text-text">
+                <span class="text-statusOk">&check;</span> 18,074
+              </p>
+              <p class="font-mono text-xs uppercase tracking-widest text-textDim mt-1">CHECKS PASSED</p>
+            </div>
+            <div>
+              <p class="font-mono text-2xl text-text">
+                <span class="text-statusDelta">&Delta;</span> 12
+              </p>
+              <p class="font-mono text-xs uppercase tracking-widest text-textDim mt-1">LIVE TASKS</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </Container>
+</Section>

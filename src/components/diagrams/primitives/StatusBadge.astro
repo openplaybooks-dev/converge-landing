@@ -1,0 +1,32 @@
+---
+type Status = 'passing' | 'running' | 'failing';
+
+interface Props {
+  x: number;
+  y: number;
+  size?: number;
+  status: Status;
+}
+
+const { x, y, size = 16, status } = Astro.props as Props;
+const r = size / 2;
+const cx = x + r;
+const cy = y + r;
+---
+
+<g class={`dg-status-${status}`}>
+  <circle class="dg-status-badge" cx={cx} cy={cy} r={r} />
+  {status === 'passing' && (
+    <path class="dg-status-glyph" d={`M ${cx - r * 0.45} ${cy} L ${cx - r * 0.1} ${cy + r * 0.4} L ${cx + r * 0.5} ${cy - r * 0.4}`} />
+  )}
+  {status === 'running' && (
+    <g class="dg-status-glyph">
+      {/* Tri-arc swirl: three arcs around the center, suggests motion */}
+      <path d={`M ${cx} ${cy - r * 0.55} A ${r * 0.55} ${r * 0.55} 0 1 1 ${cx - r * 0.55} ${cy}`} />
+      <path d={`M ${cx - r * 0.55} ${cy} L ${cx - r * 0.9} ${cy - r * 0.08} L ${cx - r * 0.35} ${cy - r * 0.32} Z`} fill="currentColor" stroke="none" />
+    </g>
+  )}
+  {status === 'failing' && (
+    <circle class="dg-status-dot" cx={cx} cy={cy} r={r * 0.4} />
+  )}
+</g>

@@ -1,0 +1,40 @@
+---
+import Section from '../layout/Section.astro';
+import Container from '../layout/Container.astro';
+import Highlight from '../ui/Highlight.astro';
+import brand from '@/.content/brand.json' with { type: 'json' };
+
+interface Props {}
+const {} = Astro.props;
+---
+
+<Section id="cta" padY="xl">
+  <Container>
+    <div class="max-w-3xl">
+      <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-3">
+        STAR <span class="text-text">&middot;</span> NPM <span class="text-text">&middot;</span> DOCS
+      </p>
+      <h2 class="text-text mb-4 tracking-tight">
+        Define done <span aria-hidden="true">&mdash;</span> <span class="italic-emphasis-strong">Converge gets there.</span>
+      </h2>
+
+      <Highlight tone="warm" size="sm" class="max-w-xl mb-8">
+        <p class="text-text">
+          <span class="display-serif">Plain files.</span> Resumable runs. Version-controlled playbooks.
+        </p>
+      </Highlight>
+
+      <div class="flex flex-wrap gap-x-8 gap-y-3 items-baseline">
+        <a href={`${brand.docsBase}/getting-started/why-converge.md`} target="_blank" rel="noopener noreferrer" class="text-text hover:text-accentWarm hover:underline underline-offset-4 font-medium transition-colors">
+          Read the docs <span aria-hidden="true">&mdash;</span>
+        </a>
+        <a href={brand.github} target="_blank" rel="noopener noreferrer" class="text-text hover:text-accentWarm hover:underline underline-offset-4 font-medium transition-colors">
+          Star on GitHub <span aria-hidden="true">&mdash;</span>
+        </a>
+        <a href={brand.npm} target="_blank" rel="noopener noreferrer" class="text-text hover:text-accentWarm hover:underline underline-offset-4 font-medium transition-colors">
+          <code class="font-mono">{brand.package}</code> <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </Container>
+</Section>

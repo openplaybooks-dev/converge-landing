@@ -1,0 +1,103 @@
+---
+import DiagramFrame from '../primitives/DiagramFrame.astro';
+import TaskCard from '../primitives/TaskCard.astro';
+import LogicBox from '../primitives/LogicBox.astro';
+import DataBox from '../primitives/DataBox.astro';
+import DecisionDiamond from '../primitives/DecisionDiamond.astro';
+import TargetBullet from '../primitives/TargetBullet.astro';
+import FlowArrow from '../primitives/FlowArrow.astro';
+
+// TaskLifecycle — centerpiece of the new Architecture section.
+// Tells the run → check → pass-or-fail → LEARN.md → retry loop in one image.
+// Full-width 960×360 viewBox so the retry arc has room to curve below the lane.
+
+const VB_W = 960, VB_H = 360;
+
+// Primary flow lane y-center
+const LANE_CY = 140;
+// Retry lane y-center (well below the primary lane so the arc reads as "back-channel")
+const RETRY_Y = 250;
+
+// Shape dims
+const TASK_W = 170, TASK_H = 80;
+const STEP_W = 110, STEP_H = 60;
+const DIA_W = 110, DIA_H = 80;
+const TGT_W = 140, TGT_H = 40;
+const LEARN_W = 140, LEARN_H = 40;
+
+const GAP = 36;
+
+// Horizontal positions (left to right)
+const TASK_X  = 30;
+const RUN_X   = TASK_X + TASK_W + GAP;            // 236
+const CHECK_X = RUN_X + STEP_W + GAP;             // 382
+const DIA_X   = CHECK_X + STEP_W + GAP;           // 528
+const LEARN_X = DIA_X + DIA_W + GAP;              // 674
+const TGT_X   = LEARN_X + LEARN_W + GAP;          // 850 — converged sits up-and-right of the diamond
+const TGT_Y   = 50;                               // above the lane
+
+// Vertical positions
+const TASK_Y  = LANE_CY - TASK_H / 2;             // 100
+const STEP_Y  = LANE_CY - STEP_H / 2;             // 110
+const DIA_Y   = LANE_CY - DIA_H / 2;              // 100
+const LEARN_Y = RETRY_Y - LEARN_H / 2;            // 230
+
+// Decision diamond ports
+const DIA_RIGHT_X = DIA_X + DIA_W;
+const DIA_RIGHT_Y = DIA_Y + DIA_H / 2;            // = LANE_CY
+const DIA_BOTTOM_X = DIA_X + DIA_W / 2;
+const DIA_BOTTOM_Y = DIA_Y + DIA_H;
+---
+
+<DiagramFrame
+  viewBox={`0 0 ${VB_W} ${VB_H}`}
+  maxWidth={880}
+  title="Task lifecycle — run, check, converge or learn"
+  desc="A task runs and its check decides: pass converges, fail writes a LEARN.md the next attempt reads, and the loop closes back to run."
+>
+  {/* === Primary lane: task → run → check → decision === */}
+  <TaskCard x={TASK_X} y={TASK_Y} w={TASK_W} h={TASK_H} label="task" status="running" state="updated" />
+  <FlowArrow d={`M ${TASK_X + TASK_W} ${LANE_CY} L ${RUN_X} ${LANE_CY}`} />
+  <LogicBox x={RUN_X} y={STEP_Y} w={STEP_W} h={STEP_H} label="run" status="running" />
+  <FlowArrow d={`M ${RUN_X + STEP_W} ${LANE_CY} L ${CHECK_X} ${LANE_CY}`} />
+  <LogicBox x={CHECK_X} y={STEP_Y} w={STEP_W} h={STEP_H} label="check" />
+  <FlowArrow d={`M ${CHECK_X + STEP_W} ${LANE_CY} L ${DIA_X} ${LANE_CY}`} />
+
+  <DecisionDiamond x={DIA_X} y={DIA_Y} w={DIA_W} h={DIA_H} label="pass?" />
+
+  {/* === Top branch: pass → converged (cyan arrow, curve up) === */}
+  <FlowArrow
+    d={`M ${DIA_BOTTOM_X} ${DIA_Y} C ${DIA_BOTTOM_X} ${TGT_Y + TGT_H / 2}, ${TGT_X - 40} ${TGT_Y + TGT_H / 2}, ${TGT_X} ${TGT_Y + TGT_H / 2}`}
+    variant="cyan"
+  />
+  <TargetBullet x={TGT_X} y={TGT_Y} w={TGT_W} h={TGT_H} label="converged" state="new" />
+
+  {/* === Right branch: fail → LEARN.md (accent rose for semantic fail-signal) === */}
+  <FlowArrow
+    d={`M ${DIA_RIGHT_X} ${DIA_RIGHT_Y} L ${LEARN_X - 8} ${DIA_RIGHT_Y} L ${LEARN_X - 8} ${RETRY_Y} L ${LEARN_X} ${RETRY_Y}`}
+    variant="accent"
+  />
+  <DataBox x={LEARN_X} y={LEARN_Y} w={LEARN_W} h={LEARN_H} label="LEARN.md" mono={true} state="new" />
+
+  {/* === Retry arc: LEARN.md → loops back under the primary lane → up to run ===
+       Bend low (y=310) so it doesn't cross any shape. Arrowhead lands on the
+       bottom of the "run" LogicBox so the loop reads as "next attempt reads
+       LEARN.md and tries again". */}
+  <FlowArrow
+    d={`M ${LEARN_X} ${RETRY_Y} C ${LEARN_X - 100} 310, ${RUN_X + STEP_W} 310, ${RUN_X + STEP_W / 2} ${STEP_Y + STEP_H + 6}`}
+    variant="muted"
+  />
+
+  {/* Retry caption — sits BELOW the curve apex so it doesn't intersect the dashed stroke */}
+  <foreignObject x={300} y={326} width={300} height={18}>
+    <div class="dg-summary-caption dg-align-center">retry with context</div>
+  </foreignObject>
+
+  {/* Branch labels — small inline tags on the arrows */}
+  <foreignObject x={DIA_BOTTOM_X - 30} y={DIA_Y - 22} width={60} height={16}>
+    <div class="dg-summary-caption dg-align-center dg-tone-pass">pass</div>
+  </foreignObject>
+  <foreignObject x={DIA_RIGHT_X + 4} y={DIA_RIGHT_Y - 22} width={50} height={16}>
+    <div class="dg-summary-caption dg-tone-fail">fail</div>
+  </foreignObject>
+</DiagramFrame>

@@ -1,0 +1,38 @@
+---
+import ShapeGroup from './ShapeGroup.astro';
+
+type DState = 'idle' | 'new' | 'updated' | 'removed' | 'changed';
+type Status = 'passing' | 'running' | 'failing';
+
+interface Props {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label?: string;
+  state?: DState;
+  status?: Status;
+  highlight?: boolean;
+}
+
+const { x, y, w, h, label = '', state = 'idle', status, highlight = false } = Astro.props as Props;
+
+// Diamond vertices (4-point polygon): top-mid, right-mid, bottom-mid, left-mid
+const points = `${w / 2},0 ${w},${h / 2} ${w / 2},${h} 0,${h / 2}`;
+
+// Inscribed rectangle for the label — ~70% width, ~50% height, centered.
+// Keeps text well clear of the slanted corners.
+const inscribedW = w * 0.7;
+const inscribedH = h * 0.5;
+const inscribedX = (w - inscribedW) / 2;
+const inscribedY = (h - inscribedH) / 2;
+---
+
+<ShapeGroup x={x} y={y} w={w} h={h} baseClass="dg-decision" state={state} status={status} highlight={highlight}>
+  <polygon class="dg-box" points={points} />
+  {label && (
+    <foreignObject x={inscribedX} y={inscribedY} width={inscribedW} height={inscribedH}>
+      <div class="dg-fo-label dg-fo-label-sm">{label}</div>
+    </foreignObject>
+  )}
+</ShapeGroup>

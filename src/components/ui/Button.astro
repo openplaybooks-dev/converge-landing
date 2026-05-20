@@ -1,0 +1,29 @@
+---
+interface Props {
+  href?: string;
+  external?: boolean;
+  /** Trailing glyph: arrow (default) for inward / 'more', emdash for canonical/external, none for no suffix. */
+  suffix?: 'arrow' | 'emdash' | 'none';
+}
+
+const { href, external = false, suffix = 'arrow' } = Astro.props;
+
+const glyph = suffix === 'arrow' ? '→' : suffix === 'emdash' ? '—' : '';
+
+const classes = 'inline text-text hover:underline underline-offset-4 font-medium';
+---
+
+{href ? (
+  <a
+    href={href}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
+    class={classes}
+  >
+    <slot />{glyph && <span aria-hidden="true"> {glyph}</span>}
+  </a>
+) : (
+  <button class={classes} type="button">
+    <slot />{glyph && <span aria-hidden="true"> {glyph}</span>}
+  </button>
+)}

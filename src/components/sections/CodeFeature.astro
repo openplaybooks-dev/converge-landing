@@ -1,0 +1,71 @@
+---
+import Section from '../layout/Section.astro';
+import Container from '../layout/Container.astro';
+import CodeBlock from '../ui/CodeBlock.astro';
+import TaskMdAnatomy from '@/components/diagrams/concepts/TaskMdAnatomy.astro';
+
+const taskMd = `# Build the pricing page
+
+## Inputs
+- design/pricing.md
+- content/plans.yml
+
+## Outputs
+- src/pages/pricing.astro
+- src/styles/pricing.css
+
+## Checks
+- cmd: pnpm tsc --noEmit
+- cmd: pnpm build
+- cmd: grep -q "starter-tier" src/pages/pricing.astro
+`;
+---
+
+<Section id="primitives" padY="lg">
+  <Container>
+    <div class="max-w-3xl mb-12">
+      <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-3">
+        4 PRIMITIVES <span class="text-accentWarm">&middot;</span> 1 BUILD SYSTEM
+      </p>
+      <p class="display-serif text-accentWarm text-lg mb-2">a build-system primer</p>
+      <h2 class="text-text mb-4 tracking-tight">
+        Define the target <span class="italic-emphasis-strong">and the proof.</span>
+      </h2>
+      <p class="text-lg text-textMuted font-light">
+        A TASK.md declares its inputs, outputs, and the shell commands that prove the work is done. Converge fans the work out, runs the checks, and writes a LEARN.md when something fails.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+      <div>
+        <CodeBlock language="markdown" filename="tasks/pricing/TASK.md" code={taskMd} />
+      </div>
+      <div>
+        <TaskMdAnatomy />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 mt-10 font-mono text-sm">
+      <div class="flex items-baseline gap-2">
+        <span class="text-accentWarm uppercase tracking-widest text-xs">declare</span>
+        <span class="text-text">inputs &amp; outputs</span>
+      </div>
+      <div class="flex items-baseline gap-2">
+        <span class="text-accentWarm uppercase tracking-widest text-xs">verify</span>
+        <span class="text-text">shell predicates</span>
+      </div>
+      <div class="flex items-baseline gap-2">
+        <span class="text-accentWarm uppercase tracking-widest text-xs">compose</span>
+        <span class="text-text">sub-tasks at runtime</span>
+      </div>
+      <div class="flex items-baseline gap-2">
+        <span class="text-accentWarm uppercase tracking-widest text-xs">learn</span>
+        <span class="text-text">from failures</span>
+      </div>
+    </div>
+
+    <p class="text-textMuted text-sm pt-6 leading-relaxed font-sans font-light max-w-3xl">
+      A playbook is a folder of TASK.md files. Some declare their sub-tasks upfront; others discover them at runtime by reading project state. Either way, the runtime composes the graph, runs every check, and stops when everything passes.
+    </p>
+  </Container>
+</Section>

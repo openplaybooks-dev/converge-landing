@@ -1,0 +1,63 @@
+---
+import Section from '../layout/Section.astro';
+import Container from '../layout/Container.astro';
+
+interface Props {}
+const {} = Astro.props;
+
+const steps = [
+  { n: '01.', title: 'Install the CLI',       cmd: 'npm install -g @openplaybooks/converge' },
+  { n: '02.', title: 'Bootstrap a project',   cmd: 'converge init --skills' },
+  { n: '03.', title: 'Add a playbook',        cmd: 'converge add --from-example hello-world' },
+  { n: '04.', title: 'Run it',                cmd: 'converge run' },
+];
+---
+
+<Section id="quickstart" padY="lg">
+  <Container>
+    <div class="max-w-3xl mb-12">
+      <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-3">
+        4 COMMANDS <span class="text-text">&middot;</span> ZERO TO CONVERGED
+      </p>
+      <h2 class="text-text mb-4 tracking-tight">
+        From zero to <span class="italic-emphasis">converged.</span>
+      </h2>
+      <p class="text-lg text-textMuted font-light">Four commands from a blank directory to a verified run.</p>
+    </div>
+
+    <div class="max-w-3xl space-y-10">
+      {steps.map((step) => (
+        <div>
+          <p class="mb-3 flex items-baseline gap-3">
+            <span class="font-mono text-base text-accentWarm font-medium">{step.n}</span>
+            <span class="text-lg text-text font-medium tracking-tight">{step.title}</span>
+          </p>
+          <div class="relative bg-[#0B1020] border border-borderStrong rounded-sm shadow-sm">
+            <pre class="px-4 py-3 pr-20 text-sm font-mono text-white overflow-x-auto"><code>{step.cmd}</code></pre>
+            <button
+              type="button"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono uppercase tracking-widest text-textDim hover:text-white transition-colors"
+              data-copy={step.cmd}
+              aria-label={`Copy: ${step.cmd}`}
+            >copy</button>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <p class="text-sm text-textDim mt-8 max-w-3xl">
+      Want a cheaper provider? <code class="font-mono text-textMuted">converge init --skills --backend=claude --provider=minimax</code>
+    </p>
+  </Container>
+</Section>
+
+<script>
+  document.querySelectorAll('#quickstart [data-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const text = btn.getAttribute('data-copy') ?? '';
+      navigator.clipboard.writeText(text);
+      btn.textContent = 'copied';
+      setTimeout(() => { btn.textContent = 'copy'; }, 2000);
+    });
+  });
+</script>

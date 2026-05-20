@@ -1,0 +1,83 @@
+---
+import Section from '../layout/Section.astro';
+import Container from '../layout/Container.astro';
+import VsLanggraph from '@/components/diagrams/motifs/VsLanggraph.astro';
+
+interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+const items: FaqItem[] = [
+  {
+    id: 'real-or-demo',
+    question: 'Is this real, or is it a demo?',
+    answer: 'Converge is pre-1.0 (v0.3.2): real code, real shipped releases on npm. Every example in the repo is runnable end-to-end. The fullstack-app, flutter-app, and game-ai-pk playbooks each generate codebases with passing tests. The autonomous-pentest playbook spawns ~250 tasks per run and produces findings only with reproducible PoCs. Clone any example and run it.',
+  },
+  {
+    id: 'use-case-not-in-examples',
+    question: 'What if my use case isn\'t in the examples?',
+    answer: 'Start with the closest match and edit the spec. The examples are designed to be cloned. If nothing fits, the From your problem to a playbook guide walks through articulating a goal and shaping it into a TASK.md from scratch.',
+  },
+  {
+    id: 'run-time',
+    question: 'How long does a run take? How much does it cost?',
+    answer: 'It depends on the playbook. Hello World finishes in seconds. Deep research takes minutes to hours depending on layer count. Cinematic video runs ~hours per short film. Autonomous pentest is roughly $5-15 per run on Juice Shop. Each example page lists realistic ranges.',
+  },
+  {
+    id: 'providers',
+    question: 'Which model providers are supported?',
+    answer: 'Claude, Gemini, Kimi, Qwen, and Codex via the agentfn abstraction, plus OpenAI-compatible endpoints through acpfn. Switching providers is a config change, not a rewrite: playbooks are model-independent.',
+  },
+  {
+    id: 'crash-recovery',
+    question: 'What happens if a long run crashes mid-way?',
+    answer: 'Kill the process, restart, and Converge picks up exactly where it left off. Every task checkpoint is on disk in the journal. A 4-hour pipeline that crashes after hour 3 resumes from hour 3, not from zero.',
+  },
+];
+---
+
+<Section id="faq" padY="lg">
+  <Container>
+    <div class="max-w-3xl mb-12">
+      <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-3">
+        6 QUESTIONS <span class="text-accentWarm">&middot;</span> ZERO HAND-WAVING
+      </p>
+      <h2 class="text-text tracking-tight">
+        Frequently asked <span class="italic-emphasis">questions.</span>
+      </h2>
+    </div>
+
+    <div class="max-w-3xl divide-y divide-border border-t border-b border-border">
+      {items.map((item) => (
+        <details id={item.id} class="group">
+          <summary class="flex items-center justify-between cursor-pointer list-none py-5 font-medium text-text">
+            <span class="pr-4">{item.question}</span>
+            <svg class="w-4 h-4 text-textDim group-open:rotate-180 transition-transform shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <div class="pb-5 text-textMuted leading-loose font-light">
+            {item.answer}
+          </div>
+        </details>
+      ))}
+
+      <details id="vs-other-frameworks" class="group">
+        <summary class="flex items-center justify-between cursor-pointer list-none py-5 font-medium text-text">
+          <span class="pr-4">How is this different from LangGraph, AutoGen, or CrewAI?</span>
+          <svg class="w-4 h-4 text-textDim group-open:rotate-180 transition-transform shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </summary>
+        <div class="pb-5 text-textMuted leading-loose font-light space-y-5">
+          <p>Those frameworks ask you to wire a graph or assemble agents: you author the path. Converge asks you to author tasks with declared outputs and shell-command checks; the runtime composes the graph, verifies every step, and repairs typed failures before retrying the agent.</p>
+          <div class="max-w-[500px]">
+            <VsLanggraph />
+          </div>
+        </div>
+      </details>
+    </div>
+  </Container>
+</Section>

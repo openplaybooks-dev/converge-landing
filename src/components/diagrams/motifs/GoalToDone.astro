@@ -1,0 +1,47 @@
+---
+import DiagramFrame from '../primitives/DiagramFrame.astro';
+import TargetBullet from '../primitives/TargetBullet.astro';
+import DataBox from '../primitives/DataBox.astro';
+import LogicBox from '../primitives/LogicBox.astro';
+import FlowArrow from '../primitives/FlowArrow.astro';
+
+// Hero motif — visual postscript to the headline.
+// goal → playbook → done, 3 shapes. The "done" badge gets a single-fire
+// radial pulse on hover for the convergence moment.
+const VB_W = 460, VB_H = 110;
+const CY = 55;
+
+const GOAL_W = 100, GOAL_H = 36;
+const PB_W   = 130, PB_H   = 48;
+const DONE_W = 80,  DONE_H = 36;
+
+const GAP = 22;
+const GOAL_X = 14;
+const PB_X   = GOAL_X + GOAL_W + GAP;
+const DONE_X = PB_X + PB_W + GAP;
+---
+
+<DiagramFrame
+  viewBox={`0 0 ${VB_W} ${VB_H}`}
+  maxWidth={460}
+  title="Goal → playbook → done"
+  desc="A goal becomes a playbook; the playbook converges to a verified done state."
+>
+  <TargetBullet x={GOAL_X} y={CY - GOAL_H / 2} w={GOAL_W} h={GOAL_H} label="define done" />
+
+  <FlowArrow d={`M ${GOAL_X + GOAL_W} ${CY} L ${PB_X} ${CY}`} />
+
+  <DataBox x={PB_X} y={CY - PB_H / 2} w={PB_W} h={PB_H} label="playbook.yml" mono={true} />
+
+  <FlowArrow d={`M ${PB_X + PB_W} ${CY} L ${DONE_X} ${CY}`} />
+
+  <LogicBox
+    x={DONE_X}
+    y={CY - DONE_H / 2}
+    w={DONE_W}
+    h={DONE_H}
+    label="done"
+    status="passing"
+    extraClass="dg-radial-pulse"
+  />
+</DiagramFrame>

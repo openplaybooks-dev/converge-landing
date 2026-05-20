@@ -1,0 +1,29 @@
+{
+  "site": {
+    "title": "Converge — Autonomous AI Agent Playbooks",
+    "titleTemplate": "%s — Converge",
+    "description": "Agent harnessing and orchestration for complex, repeatable, verifiable workflows. Open-source, TypeScript, multi-provider.",
+    "canonical": "https://converge.dev",
+    "ogImage": "/og/default.png",
+    "twitterHandle": "@convergeframework",
+    "themeColor": "#F6F4E9",
+    "locale": "en_US"
+  },
+  "pages": {
+    "home": {
+      "title": "Converge — Autonomous AI Agent Playbooks",
+      "description": "Agent harnessing and orchestration for complex, repeatable, verifiable workflows. Open-source, TypeScript, multi-provider.",
+      "ogImage": "/og/home.png"
+    },
+    "docs": {
+      "title": "Docs",
+      "description": "Install, configure, and run Converge — the framework for Autonomous AI Agent Playbooks.",
+      "ogImage": "/og/docs.png"
+    },
+    "blog": {
+      "title": "Blog",
+      "description": "Notes on Autonomous Agent Playbooks, harness and orchestration design, and the engineering decisions behind a long-running agent runtime.",
+      "ogImage": "/og/blog.png"
+    }
+  }
+}

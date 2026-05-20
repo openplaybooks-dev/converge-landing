@@ -1,0 +1,97 @@
+---
+import DiagramFrame from '../primitives/DiagramFrame.astro';
+import TaskCard from '../primitives/TaskCard.astro';
+import DataBox from '../primitives/DataBox.astro';
+import LogicBox from '../primitives/LogicBox.astro';
+import FlowArrow from '../primitives/FlowArrow.astro';
+
+// TASK.md anatomy — three stacked sections (inputs / outputs / checks)
+// inside a single TaskCard. Companion to the markdown CodeBlock on the left.
+const VB_W = 380, VB_H = 380;
+
+const HEADER_H = 30;
+const TC_PAD = 16;
+const ITEM_W = 137, ITEM_H = 28, ITEM_GAP = 10;
+const ROW_LABEL_H = 18;
+const ROW_LABEL_GAP = 4;
+
+// Local coords inside the TaskCard (origin = top of TaskCard's content area)
+const TC_W = ITEM_W * 2 + ITEM_GAP + TC_PAD * 2;  // 320
+// Local Y math (inside TaskCard slot, which is below the header)
+const SECTION_GAP = 16;
+const SECTION_H = ROW_LABEL_H + ROW_LABEL_GAP + ITEM_H;  // 50
+const ARROW_H = 18;
+
+const TC_H = HEADER_H + TC_PAD + SECTION_H + ARROW_H + SECTION_H + ARROW_H + SECTION_H + TC_PAD;
+
+// Absolute coords (outer)
+const TC_X = (VB_W - TC_W) / 2;
+const TC_Y = (VB_H - TC_H) / 2;
+
+// Local Y positions inside the TaskCard slot
+const ROW_INPUTS_LABEL_Y = TC_PAD;
+const ROW_INPUTS_Y = ROW_INPUTS_LABEL_Y + ROW_LABEL_H + ROW_LABEL_GAP;
+const ROW_INPUTS_BOT = ROW_INPUTS_Y + ITEM_H;
+
+const ARROW_1_Y1 = ROW_INPUTS_BOT + 2;
+const ARROW_1_Y2 = ARROW_1_Y1 + ARROW_H - 2;
+
+const ROW_OUTPUTS_LABEL_Y = ROW_INPUTS_BOT + ARROW_H + 2;
+const ROW_OUTPUTS_Y = ROW_OUTPUTS_LABEL_Y + ROW_LABEL_H + ROW_LABEL_GAP;
+const ROW_OUTPUTS_BOT = ROW_OUTPUTS_Y + ITEM_H;
+
+const ARROW_2_Y1 = ROW_OUTPUTS_BOT + 2;
+const ARROW_2_Y2 = ARROW_2_Y1 + ARROW_H - 2;
+
+const ROW_CHECKS_LABEL_Y = ROW_OUTPUTS_BOT + ARROW_H + 2;
+const ROW_CHECKS_Y = ROW_CHECKS_LABEL_Y + ROW_LABEL_H + ROW_LABEL_GAP;
+
+// Item X positions (local)
+const ITEM_X_LEFT = TC_PAD;
+const ITEM_X_RIGHT = TC_PAD + ITEM_W + ITEM_GAP;
+
+// Three check items in a single row (smaller width)
+const CHECK_W = (TC_W - TC_PAD * 2 - ITEM_GAP * 2) / 3;
+const CHECK_Y = ROW_CHECKS_Y;
+const CHECK_X_1 = TC_PAD;
+const CHECK_X_2 = CHECK_X_1 + CHECK_W + ITEM_GAP;
+const CHECK_X_3 = CHECK_X_2 + CHECK_W + ITEM_GAP;
+
+// Center-X for arrows (local)
+const ARROW_X = TC_W / 2;
+---
+
+<DiagramFrame
+  viewBox={`0 0 ${VB_W} ${VB_H}`}
+  maxWidth={380}
+  title="Anatomy of a TASK.md"
+  desc="A single TASK.md declares its inputs, its outputs, and the shell predicates that prove the outputs."
+>
+  <TaskCard x={TC_X} y={TC_Y} w={TC_W} h={TC_H} label="TASK.md">
+    {/* INPUTS row */}
+    <foreignObject x={TC_PAD} y={ROW_INPUTS_LABEL_Y} width={TC_W - TC_PAD * 2} height={ROW_LABEL_H}>
+      <div class="dg-eyebrow-label">inputs</div>
+    </foreignObject>
+    <DataBox x={ITEM_X_LEFT}  y={ROW_INPUTS_Y} w={ITEM_W} h={ITEM_H} label="design/pricing.md" mono={true} />
+    <DataBox x={ITEM_X_RIGHT} y={ROW_INPUTS_Y} w={ITEM_W} h={ITEM_H} label="content/plans.yml" mono={true} />
+
+    <FlowArrow d={`M ${ARROW_X} ${ARROW_1_Y1} L ${ARROW_X} ${ARROW_1_Y2}`} />
+
+    {/* OUTPUTS row */}
+    <foreignObject x={TC_PAD} y={ROW_OUTPUTS_LABEL_Y} width={TC_W - TC_PAD * 2} height={ROW_LABEL_H}>
+      <div class="dg-eyebrow-label">outputs</div>
+    </foreignObject>
+    <DataBox x={ITEM_X_LEFT}  y={ROW_OUTPUTS_Y} w={ITEM_W} h={ITEM_H} label="pricing.astro" mono={true} state="new" extraClass="dg-stagger-1" />
+    <DataBox x={ITEM_X_RIGHT} y={ROW_OUTPUTS_Y} w={ITEM_W} h={ITEM_H} label="pricing.css"   mono={true} state="new" extraClass="dg-stagger-2" />
+
+    <FlowArrow d={`M ${ARROW_X} ${ARROW_2_Y1} L ${ARROW_X} ${ARROW_2_Y2}`} />
+
+    {/* CHECKS row */}
+    <foreignObject x={TC_PAD} y={ROW_CHECKS_LABEL_Y} width={TC_W - TC_PAD * 2} height={ROW_LABEL_H}>
+      <div class="dg-eyebrow-label">checks</div>
+    </foreignObject>
+    <LogicBox x={CHECK_X_1} y={CHECK_Y} w={CHECK_W} h={ITEM_H} label="pnpm tsc"   status="passing" mono={true} />
+    <LogicBox x={CHECK_X_2} y={CHECK_Y} w={CHECK_W} h={ITEM_H} label="pnpm build" status="passing" mono={true} />
+    <LogicBox x={CHECK_X_3} y={CHECK_Y} w={CHECK_W} h={ITEM_H} label="grep tier"  status="passing" mono={true} />
+  </TaskCard>
+</DiagramFrame>

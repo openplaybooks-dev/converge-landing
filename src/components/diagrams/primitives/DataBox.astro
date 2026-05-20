@@ -1,0 +1,29 @@
+---
+import ShapeGroup from './ShapeGroup.astro';
+
+type DState = 'idle' | 'new' | 'updated' | 'removed' | 'changed';
+
+interface Props {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label?: string;
+  state?: DState;
+  highlight?: boolean;
+  mono?: boolean;
+  extraClass?: string;
+}
+
+const { x, y, w, h, label = '', state = 'idle', highlight = false, mono = false, extraClass = '' } = Astro.props as Props;
+const labelClass = mono ? 'dg-fo-label dg-fo-label-mono' : 'dg-fo-label';
+---
+
+<ShapeGroup x={x} y={y} w={w} h={h} baseClass="dg-data-box" state={state} highlight={highlight} extraClass={extraClass}>
+  <rect class="dg-box" x="0" y="0" width={w} height={h} />
+  {label && (
+    <foreignObject x="0" y="0" width={w} height={h}>
+      <div class={labelClass}>{label}</div>
+    </foreignObject>
+  )}
+</ShapeGroup>

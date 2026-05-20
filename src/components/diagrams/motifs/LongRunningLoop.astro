@@ -1,0 +1,37 @@
+---
+import DiagramFrame from '../primitives/DiagramFrame.astro';
+import TaskCard from '../primitives/TaskCard.astro';
+import FlowArrow from '../primitives/FlowArrow.astro';
+
+// Long-running loop — sits above FeatureTriad "Autonomous" column.
+// Flow arrows stagger left-to-right so dashes appear to march t1→t2→t3→t4.
+const VB_W = 280, VB_H = 96;
+const TC_W = 50, TC_H = 40;
+const TC_Y = 24;
+const TC_CY = TC_Y + TC_H / 2;
+
+const TC1_X = 8;
+const TC2_X = 70;
+const TC3_X = 132;
+const TC4_X = 194;
+---
+
+<DiagramFrame
+  viewBox={`0 0 ${VB_W} ${VB_H}`}
+  maxWidth={280}
+  title="A long-running sequence of tasks"
+  desc="Tasks continue running in sequence; the last is still in flight."
+>
+  <TaskCard x={TC1_X} y={TC_Y} w={TC_W} h={TC_H} label="t1" status="passing" />
+  <FlowArrow d={`M ${TC1_X + TC_W} ${TC_CY} L ${TC2_X} ${TC_CY}`} extraClass="dg-stagger-1" />
+  <TaskCard x={TC2_X} y={TC_Y} w={TC_W} h={TC_H} label="t2" status="passing" />
+  <FlowArrow d={`M ${TC2_X + TC_W} ${TC_CY} L ${TC3_X} ${TC_CY}`} extraClass="dg-stagger-2" />
+  <TaskCard x={TC3_X} y={TC_Y} w={TC_W} h={TC_H} label="t3" status="passing" />
+  <FlowArrow d={`M ${TC3_X + TC_W} ${TC_CY} L ${TC4_X} ${TC_CY}`} extraClass="dg-stagger-3" />
+  <TaskCard x={TC4_X} y={TC_Y} w={TC_W} h={TC_H} label="..." status="running" />
+
+  {/* Caption */}
+  <foreignObject x={8} y={72} width={264} height={18}>
+    <div class="dg-summary-caption">runs for hours, no babysitting</div>
+  </foreignObject>
+</DiagramFrame>

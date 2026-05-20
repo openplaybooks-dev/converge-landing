@@ -1,0 +1,53 @@
+---
+export const prerender = true;
+import { getCollection } from 'astro:content';
+import MainLayout from '@/layouts/MainLayout.astro';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => {
+    if ((a.data.pinned ?? false) !== (b.data.pinned ?? false)) return (a.data.pinned ?? false) ? -1 : 1;
+    return b.data.pubDate.getTime() - a.data.pubDate.getTime();
+  });
+---
+
+<MainLayout page="blog">
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <h1 class="text-text tracking-tight">
+      The Converge <span class="italic-emphasis">Blog.</span>
+    </h1>
+    <p class="mt-4 text-lg text-textMuted">
+      Notes on autonomous agent playbooks, harness and orchestration design, and the engineering decisions behind a long-running agent runtime.
+    </p>
+
+    <ul class="mt-16 space-y-12">
+      {posts.map((p) => {
+        const slug = p.id.replace(/\.mdx?$/, '');
+        const tags = (p.data.tags ?? []) as string[];
+        return (
+          <li>
+            {(p.data.pinned ?? false) && (
+              <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-2">Featured</p>
+            )}
+            <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-2">
+              <time datetime={p.data.pubDate.toISOString()}>
+                {p.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+              </time>
+            </p>
+            <h2 class="text-text mb-3">
+              <a href={`/blog/${slug}`} class="hover:underline underline-offset-4">{p.data.title}</a>
+            </h2>
+            <p class="text-textMuted leading-relaxed mb-3">{p.data.description}</p>
+            {tags.length > 0 && (
+              <p class="text-sm text-textDim">
+                {tags.map((tag, i) => (
+                  <span class={i > 0 ? 'ml-1' : ''}>[<span class="font-mono text-textMuted">{tag}</span>]</span>
+                ))}
+              </p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+</MainLayout>

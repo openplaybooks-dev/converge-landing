@@ -1,0 +1,54 @@
+---
+interface Props {
+  viewBox: string;
+  maxWidth?: number;
+  title: string;
+  desc?: string;
+}
+
+const { viewBox, maxWidth = 880, title, desc } = Astro.props as Props;
+const titleId = `dg-title-${Math.random().toString(36).slice(2, 8)}`;
+const descId = desc ? `dg-desc-${Math.random().toString(36).slice(2, 8)}` : undefined;
+const labelledBy = descId ? `${titleId} ${descId}` : titleId;
+
+// Parse viewBox so we can size the convergence sweep rect to fit
+const [_vbX, _vbY, vbW, vbH] = viewBox.split(/\s+/).map(Number);
+---
+
+<div class="dg-frame" style={`max-width:${maxWidth}px`}>
+  <svg
+    class="dg-root"
+    viewBox={viewBox}
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-labelledby={labelledBy}
+    preserveAspectRatio="xMidYMid meet"
+  >
+    <title id={titleId}>{title}</title>
+    {desc && <desc id={descId}>{desc}</desc>}
+    <defs>
+      <marker id="dg-arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-indigo)" />
+      </marker>
+      <marker id="dg-arrowhead-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-cyan)" />
+      </marker>
+      <marker id="dg-arrowhead-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-diagram-text-dim)" />
+      </marker>
+      <marker id="dg-arrowhead-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-accent)" />
+      </marker>
+      {/* Convergence sweep — vertical gradient bar that glides L→R on hover.
+          Light-theme: subtle indigo wash, lower opacity (light bg amplifies any sweep). */}
+      <linearGradient id="dg-sweep-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%"   stop-color="var(--color-indigo)" stop-opacity="0" />
+        <stop offset="50%"  stop-color="var(--color-indigo)" stop-opacity="0.08" />
+        <stop offset="100%" stop-color="var(--color-indigo)" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    {/* Sweep rect — sits behind everything */}
+    <rect class="dg-sweep" x="0" y="0" width={vbW / 3} height={vbH} />
+    <slot />
+  </svg>
+</div>

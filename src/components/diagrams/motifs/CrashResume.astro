@@ -1,0 +1,44 @@
+---
+import DiagramFrame from '../primitives/DiagramFrame.astro';
+import DataBox from '../primitives/DataBox.astro';
+
+// Crash & resume timeline — sits above FeatureTriad "Reliable" column.
+// Track + ticks + checkpoint + X-cut (draws in on hover) + dimmed segment
+// + resume checkpoint (scale-pulses on hover).
+const VB_W = 280, VB_H = 80;
+const TRACK_Y = 32, TRACK_H = 16;
+const TRACK_CY = TRACK_Y + TRACK_H / 2;
+---
+
+<DiagramFrame
+  viewBox={`0 0 ${VB_W} ${VB_H}`}
+  maxWidth={280}
+  title="Checkpoint, crash, resume"
+  desc="A timeline with checkpoint markers and a crash interruption; the next run resumes from the latest checkpoint."
+>
+  {/* Main timeline track */}
+  <DataBox x={10} y={TRACK_Y} w={260} h={TRACK_H} state="idle" />
+
+  {/* Tick markers along the track */}
+  <line class="dg-tick" x1={40}  y1={TRACK_Y - 4} x2={40}  y2={TRACK_Y + TRACK_H + 4} />
+  <line class="dg-tick" x1={100} y1={TRACK_Y - 4} x2={100} y2={TRACK_Y + TRACK_H + 4} />
+  <line class="dg-tick" x1={160} y1={TRACK_Y - 4} x2={160} y2={TRACK_Y + TRACK_H + 4} />
+  <line class="dg-tick" x1={220} y1={TRACK_Y - 4} x2={220} y2={TRACK_Y + TRACK_H + 4} />
+
+  {/* Checkpoint before crash */}
+  <circle class="dg-checkpoint" cx={160} cy={TRACK_CY} r={5} />
+
+  {/* Crash X-cut — hidden at rest, draws in on hover (stagger-1) */}
+  <path class="dg-crash-cut dg-stagger-1" d={`M 175 ${TRACK_Y} L 185 ${TRACK_Y + TRACK_H} M 175 ${TRACK_Y + TRACK_H} L 185 ${TRACK_Y}`} />
+
+  {/* Dimmed segment after crash (overlay) — staggered halo on hover */}
+  <DataBox x={180} y={TRACK_Y} w={90} h={TRACK_H} state="removed" extraClass="dg-stagger-2" />
+
+  {/* Resume checkpoint — scale-pulses on hover (stagger-3) */}
+  <circle class="dg-checkpoint dg-stagger-3" cx={200} cy={TRACK_CY} r={5} />
+
+  {/* Caption */}
+  <foreignObject x={10} y={56} width={260} height={18}>
+    <div class="dg-summary-caption">checkpoint &middot; crash &middot; resume</div>
+  </foreignObject>
+</DiagramFrame>

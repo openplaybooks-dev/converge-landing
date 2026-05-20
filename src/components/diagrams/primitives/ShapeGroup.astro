@@ -1,0 +1,49 @@
+---
+import StatusBadge from './StatusBadge.astro';
+
+type DState = 'idle' | 'new' | 'updated' | 'removed' | 'changed';
+type Status = 'passing' | 'running' | 'failing';
+
+interface Props {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  baseClass: string;       // e.g. 'dg-data-box', 'dg-logic-box', 'dg-task-card'
+  state?: DState;
+  status?: Status;
+  highlight?: boolean;
+  badgeSize?: number;
+  badgeInset?: number;
+  extraClass?: string;
+}
+
+const {
+  x,
+  y,
+  w,
+  h,
+  baseClass,
+  state = 'idle',
+  status,
+  highlight = false,
+  badgeSize = 14,
+  badgeInset = 6,
+  extraClass = '',
+} = Astro.props as Props;
+
+const stateClass = state !== 'idle' ? ` dg-state-${state}` : '';
+const highlightClass = highlight ? ' dg-highlight' : '';
+const extra = extraClass ? ` ${extraClass}` : '';
+const groupClass = `${baseClass}${stateClass}${highlightClass}${extra}`;
+
+const showBadge = status && state !== 'removed';
+const badgeX = w - badgeInset - badgeSize;
+const badgeY = badgeInset;
+---
+
+<g class={groupClass} transform={`translate(${x} ${y})`}>
+  {state === 'removed' && <title>removed</title>}
+  <slot />
+  {showBadge && <StatusBadge x={badgeX} y={badgeY} size={badgeSize} status={status!} />}
+</g>

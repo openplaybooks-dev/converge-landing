@@ -1,0 +1,102 @@
+---
+title: "LEARN.md: what self-correction actually looks like"
+description: "When a check fails, Converge doesn't retry with the same prompt and hope. It writes a structured failure analysis, dispatches to typed repair strategies, and only falls back to the agent for novel failures. Here's the mechanism, end to end."
+pubDate: 2026-05-19
+author: "Converge Team"
+tags: [internals, deep-dive]
+---
+
+Most agent frameworks treat every failure the same way: re-run the task with the same prompt and hope. That works for a transient flake. It doesn't work for a missing dependency, an impossible check, or an agent thrashing on a regex that doesn't match what it's writing.
+
+For structural failures, the same prompt produces the same wrong attempt. The retry budget gets spent reproducing the failure rather than fixing it.
+
+Converge handles failure differently. This post walks through the mechanism.
+
+## The failure that triggers it
+
+A task in Converge has two declared contracts: `outputs:` (files it must produce) and `checks:` (shell commands that must exit 0). After every attempt, the runner verifies both. If any check fails, the task enters the repair pipeline.
+
+A failed attempt produces three artifacts on disk in `.converge/journal/<task>/<attempt>/`:
+
+- `attempt.json` — what the agent did (tool calls, files written)
+- `check-results.json` — which checks failed, with stdout and stderr
+- `LEARN.md` — the structured failure analysis (this is the new one)
+
+`LEARN.md` is plain markdown. You can `cat` it. It captures: which check failed, the error output, what the agent appears to have intended, and a hint about what to try next. The next attempt's agent reads this file before it does anything else.
+
+That alone fixes a class of failures: the agent sees its own previous mistake and corrects. But it's the easy half of the story.
+
+## The strategy pipeline
+
+Before falling back to the agent, the runner dispatches the failure through a pipeline of typed repair strategies. Each strategy claims a specific *class* of failure and applies a targeted fix — no LLM call, no retry, just a deterministic patch.
+
+The current strategies (from `packages/core/src/navigator/repair/strategies/`):
+
+- **`MissingInputPatternRepairStrategy`** — the task's `inputs:` glob doesn't match anything. Fix: rewrite the pattern, or schedule the producer task that creates the input.
+- **`DependencyBackoffStrategy`** — the task needs a file another task is supposed to produce, but the producer hasn't run yet. Fix: schedule the producer first, then retry the consumer.
+- **`IncompleteProducerOutputStrategy`** — a sibling task produced a partial output. Fix: patch the sibling's output to satisfy the contract.
+- **`LoopDetector` + `BuggyCheckRelaxer`** — the agent thrashed on a check it can't satisfy. The loop detector spots the same tool call repeated many times in one attempt; it asks the agent whether the check itself might be wrong. If the agent agrees, it proposes a corrected predicate; the relaxer validates the proposal (no tautologies allowed) and patches the materialized TASK.md.
+- **`SeedScriptRepairStrategy` / `SeedGeneratorRepairStrategy`** — a Seed script that decomposes work at runtime crashed or produced invalid task shapes. Fix the script-level failure before retrying.
+- **`ToolEnvironmentRepairStrategy`** — a CLI, a binary, or an env var the task needs is missing. Surface the diagnostic and stop, rather than letting the agent thrash on an unfixable environment.
+- **`SkillBasedRepairStrategy`** — the failure matches a known pattern with a documented fix recipe in a skill. Apply the recipe.
+- **`UserQuestionResumeStrategy`** — a task explicitly waited for a human answer. Resume when the answer arrives.
+
+Each strategy is a single file with two methods:
+
+```ts
+interface FixStrategy {
+  canHandle(gap: Gap): boolean;
+  tryFix(gap, ctx): Promise<Outcome>;
+}
+```
+
+`canHandle` is a fast filter on the failure's classified shape. `tryFix` is the actual repair: edit files, schedule other tasks, signal that the failure should fall through to the agent.
+
+If a strategy claims the failure, the next attempt runs with the fix applied — often in milliseconds, with no LLM call. If no strategy claims it, the failure falls through to the agent with `LEARN.md` carried forward as context.
+
+## Why the two systems compose
+
+LEARN.md and the strategy pipeline aren't redundant. They handle different failure modes.
+
+- **Strategies are the structured path.** When the failure mode is known — and Converge has eight-plus strategies for the most common ones — the deterministic fix is faster, cheaper, and produces an unambiguous outcome you can audit.
+- **LEARN.md is the unstructured path.** When the failure is novel, no strategy claims it, and the next attempt's agent reads the carried-forward analysis and figures out a fix from context.
+
+A single failed attempt can trigger both: a strategy applies its targeted fix *and* the failure analysis lands in `LEARN.md` so that if the strategy was wrong, the next attempt's agent has the diagnostic to override it.
+
+## What this guarantees
+
+- **Bounded.** Retries are capped (`maxTaskAttempts`, default 3). Within a single attempt, the loop detector caps thrashing inside the agent.
+- **Targeted.** A failure that matches a strategy's `canHandle` gets that strategy's fix, not a generic retry. You can see which strategy claimed it in the run log.
+- **Auditable.** Every repair leaves files on disk: the journal entry, the patched TASK.md (if any), the `LEARN.md` for the next attempt. `git diff` shows what changed.
+- **Non-magical.** Strategies fix *known* failure shapes. Novel failures still fall through to the agent — and if a strategy *thinks* it fixed a failure but didn't, the failure surfaces again with the strategy's name in the diagnostic. No silent corruption.
+
+## What it doesn't fix
+
+If the checks themselves are wrong — if you've declared a contract that can't be satisfied by any agent — no amount of strategy dispatch reaches a passing state. The `BuggyCheckRelaxer` is the escape hatch for exactly that case, but it's deliberately conservative: it won't accept a relaxed predicate that's a tautology, and it requires the agent to actively propose the fix in writing.
+
+This is intentional. The framework's job is to make the contract enforceable, not to negotiate the contract. If your checks are wrong, you find out fast.
+
+## See it in action
+
+Run any non-trivial example and watch the journal:
+
+```bash
+converge add --from-example fullstack-app
+converge run
+```
+
+```bash
+# In another shell, watch failures land
+ls .converge/journal/*/*/LEARN.md
+```
+
+Every `LEARN.md` is a real failure that Converge analyzed and either repaired or handed back to the agent with full context. They're the cheapest possible window into how the system thinks.
+
+## Where this lives in the codebase
+
+- `packages/core/src/navigator/repair/strategies/` — all strategies
+- `packages/core/src/navigator/repair/types.ts` — the `FixStrategy` interface
+- `packages/core/src/task/lifecycle/loop-detector.ts` — thrash detection
+- `packages/core/src/task/lifecycle/buggy-check-relaxer.ts` — the contract escape hatch
+
+For the engineering view of how strategies plug in without orchestrator changes, see [Advanced: the strategy catalog](https://github.com/openplaybooks-dev/converge/blob/main/docs/advanced/04-strategy-catalog.md) in the docs.

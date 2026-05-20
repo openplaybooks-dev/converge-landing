@@ -1,0 +1,164 @@
+---
+import DiagramFrame from '../primitives/DiagramFrame.astro';
+import DataBox from '../primitives/DataBox.astro';
+import LogicBox from '../primitives/LogicBox.astro';
+import TaskCard from '../primitives/TaskCard.astro';
+import PlaybookContainer from '../primitives/PlaybookContainer.astro';
+import FlowArrow from '../primitives/FlowArrow.astro';
+import Connector from '../primitives/Connector.astro';
+
+type DState = 'idle' | 'new' | 'updated' | 'removed' | 'changed';
+type Status = 'passing' | 'running' | 'failing';
+
+export interface TaskRow {
+  name: string;
+  body: Status;
+  check: Status;
+  cardState?: DState;
+  out: { label: string; state?: DState };
+}
+
+export interface Scenario {
+  tasks: TaskRow[];
+  removedOutputs?: { label: string }[];
+  summary?: string;
+}
+
+interface Props {
+  scenario?: Scenario;
+}
+
+// Canonical default — the page passes this explicitly so editors see what's rendering.
+export const DEFAULT_INCREMENTAL_SCENARIO: Scenario = {
+  tasks: [
+    { name: 'research',    body: 'passing', check: 'passing',                       out: { label: 'research.md',   state: 'idle' } },
+    { name: 'design',      body: 'passing', check: 'passing',                       out: { label: 'design.md',     state: 'updated' } },
+    { name: 'build-pages', body: 'running', check: 'running', cardState: 'updated', out: { label: 'pricing.astro', state: 'new' } },
+  ],
+  removedOutputs: [{ label: 'legacy.astro' }],
+};
+
+const { scenario = DEFAULT_INCREMENTAL_SCENARIO } = Astro.props as Props;
+const tasks = scenario.tasks;
+const removedOuts = scenario.removedOutputs ?? [];
+const N = tasks.length;
+const R = removedOuts.length;
+const TOTAL_OUTS = N + R;
+
+// ─── Layout: derive container sizes from content ─────────────────────
+const SRC_W = 130, SRC_H = 56;
+
+const TC_W = 320, TC_H = 88;
+const HEADER_H = 30;
+const BODY_W = 110, BODY_H = 36;
+const CHECK_W = 110, CHECK_H = 36;
+const TC_INNER_GAP = 24;
+const TC_INNER_PAD_X = (TC_W - BODY_W - TC_INNER_GAP - CHECK_W) / 2;
+
+const PB_PAD_X = 22, PB_HEADER = 34;
+const ROW_GAP = 16;
+const PB_INNER_H = TC_H * N + ROW_GAP * Math.max(0, N - 1);
+const PB_H = PB_HEADER + PB_INNER_H + PB_PAD_X;
+const PB_W = TC_W + PB_PAD_X * 2;
+
+const TGT_W = 160, OUT_H = 36, OUT_GAP = 18;
+const TGT_H = OUT_H * TOTAL_OUTS + OUT_GAP * Math.max(0, TOTAL_OUTS - 1);
+
+// Compute viewBox to fit content + breathing room top/bottom.
+const VB_W = 980;
+const CONTENT_H = Math.max(PB_H, TGT_H, SRC_H);
+const VB_H = CONTENT_H + 100;
+const CY = VB_H / 2;
+
+const SRC_X = 24;
+const PB_X = SRC_X + SRC_W + 50;
+const TGT_X = PB_X + PB_W + 50;
+
+const SRC_Y = CY - SRC_H / 2;
+const PB_Y = CY - PB_H / 2;
+const TGT_Y = CY - TGT_H / 2;
+
+// Row centers (absolute) for outbound binding lines from each TaskCard
+const ROW_CYS = tasks.map((_, i) => {
+  const localTcY = PB_PAD_X / 2 + i * (TC_H + ROW_GAP);
+  return PB_Y + PB_HEADER + localTcY + TC_H / 2;
+});
+
+const TGT_OUT_X = TGT_X;
+const TGT_OUT_Y = (i: number) => TGT_Y + i * (OUT_H + OUT_GAP);
+
+// Inner body coords inside each TaskCard (local space below the header)
+const BODY_X = TC_INNER_PAD_X;
+const CHECK_X = BODY_X + BODY_W + TC_INNER_GAP;
+const INNER_BODY_Y = (TC_H - HEADER_H - BODY_H) / 2;
+
+// Summary computation
+const computedSummary = (() => {
+  if (scenario.summary) return scenario.summary;
+  const cached = tasks.filter((t) => t.body === 'passing' && t.cardState !== 'updated').length;
+  const changed = tasks.filter((t) => t.cardState === 'updated' || t.body === 'running').length;
+  return `cached: ${cached} · changed: ${changed} · removed: ${R}`;
+})();
+---
+
+<DiagramFrame
+  viewBox={`0 0 ${VB_W} ${VB_H}`}
+  maxWidth={880}
+  title="Incremental engine — playbook, tasks, checks, outputs"
+  desc="A playbook contains tasks. Each task has a body and a check. Outputs render with state — idle, updated, new, removed — showing what the engine reused versus recomputed."
+>
+  <DataBox x={SRC_X} y={SRC_Y} w={SRC_W} h={SRC_H} label="schema" mono={true} />
+
+  <FlowArrow d={`M ${SRC_X + SRC_W} ${CY} L ${PB_X} ${CY}`} />
+
+  <PlaybookContainer x={PB_X} y={PB_Y} w={PB_W} h={PB_H} label="playbook.yml">
+    {tasks.map((c, i) => {
+      const tcY = PB_PAD_X / 2 + i * (TC_H + ROW_GAP);
+      return (
+        <TaskCard x={PB_PAD_X} y={tcY} w={TC_W} h={TC_H} label={c.name} status={c.body} state={c.cardState ?? 'idle'}>
+          <LogicBox x={BODY_X} y={INNER_BODY_Y} w={BODY_W} h={BODY_H} label="body" status={c.body} />
+          <FlowArrow d={`M ${BODY_X + BODY_W} ${INNER_BODY_Y + BODY_H / 2} L ${CHECK_X} ${INNER_BODY_Y + BODY_H / 2}`} />
+          <LogicBox x={CHECK_X} y={INNER_BODY_Y} w={CHECK_W} h={CHECK_H} label="check" status={c.check} />
+        </TaskCard>
+      );
+    })}
+  </PlaybookContainer>
+
+  {/* Task → output bindings (horizontal connectors from each TaskCard row) */}
+  {tasks.map((_, i) => (
+    <Connector d={`M ${PB_X + PB_W} ${ROW_CYS[i]} L ${TGT_OUT_X} ${TGT_OUT_Y(i) + OUT_H / 2}`} />
+  ))}
+
+  {/* Output column — bound outputs (staggered halo-breath on hover) */}
+  {tasks.map((c, i) => (
+    <DataBox
+      x={TGT_OUT_X}
+      y={TGT_OUT_Y(i)}
+      w={TGT_W}
+      h={OUT_H}
+      label={c.out.label}
+      state={c.out.state ?? 'idle'}
+      mono={true}
+      extraClass={`dg-stagger-${(i % 4) + 1}`}
+    />
+  ))}
+
+  {/* Output column — removed orphans (no binding) */}
+  {removedOuts.map((o, i) => (
+    <DataBox
+      x={TGT_OUT_X}
+      y={TGT_OUT_Y(N + i)}
+      w={TGT_W}
+      h={OUT_H}
+      label={o.label}
+      state="removed"
+      mono={true}
+      extraClass={`dg-stagger-${((N + i) % 4) + 1}`}
+    />
+  ))}
+
+  {/* Bottom caption */}
+  <foreignObject x={PB_X} y={VB_H - 36} width={PB_W + 60} height={24}>
+    <div class="dg-summary-caption">{computedSummary}</div>
+  </foreignObject>
+</DiagramFrame>

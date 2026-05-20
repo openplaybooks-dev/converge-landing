@@ -1,0 +1,49 @@
+---
+import { Code } from 'astro:components';
+
+interface Props {
+  code: string;
+  language?: 'bash' | 'typescript' | 'python' | 'yaml' | 'markdown';
+  filename?: string;
+  copyable?: boolean;
+}
+
+const { code, language = 'typescript', filename, copyable = true } = Astro.props;
+---
+
+<div>
+  {filename && (
+    <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-2">{filename}</p>
+  )}
+  <div class="relative code-block border border-border bg-[#0B1020]">
+    <Code code={code} lang={language} theme="github-dark" />
+    {copyable && (
+      <button
+        class="absolute top-2 right-3 text-xs font-mono text-textDim hover:text-white hover:underline underline-offset-4"
+        data-copy={code}
+      >
+        copy
+      </button>
+    )}
+  </div>
+</div>
+
+<style>
+  .code-block :global(pre.astro-code) {
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.875rem;
+    margin: 0;
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const text = btn.getAttribute('data-copy') ?? '';
+      navigator.clipboard.writeText(text);
+      btn.textContent = 'copied';
+      setTimeout(() => { btn.textContent = 'copy'; }, 2000);
+    });
+  });
+</script>

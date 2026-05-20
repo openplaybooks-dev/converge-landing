@@ -1,0 +1,9 @@
+---
+interface Props {
+  d: string;
+}
+
+const { d } = Astro.props as Props;
+---
+
+<path class="dg-connector" d={d} />

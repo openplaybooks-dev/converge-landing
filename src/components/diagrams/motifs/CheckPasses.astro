@@ -1,0 +1,33 @@
+---
+import DiagramFrame from '../primitives/DiagramFrame.astro';
+import LogicBox from '../primitives/LogicBox.astro';
+
+// Smallest of the three FeatureTriad motifs — single shell check passing.
+// Opts into the "lonely" idle breath so the one-shape diagram doesn't look dead.
+const VB_W = 280, VB_H = 80;
+const CHECK_W = 180, CHECK_H = 48;
+const CHECK_X = (VB_W - CHECK_W) / 2;
+const CHECK_Y = 12;
+---
+
+<DiagramFrame
+  viewBox={`0 0 ${VB_W} ${VB_H}`}
+  maxWidth={280}
+  title="A passing shell check"
+  desc="A single shell command runs; exit zero means the check passes."
+>
+  <LogicBox
+    x={CHECK_X}
+    y={CHECK_Y}
+    w={CHECK_W}
+    h={CHECK_H}
+    label="pnpm tsc --noEmit"
+    status="passing"
+    mono={true}
+    extraClass="dg-checkpasses-lonely"
+  />
+
+  <foreignObject x={10} y={66} width={260} height={14}>
+    <div class="dg-summary-caption dg-align-center">exit 0 &rarr; passes</div>
+  </foreignObject>
+</DiagramFrame>

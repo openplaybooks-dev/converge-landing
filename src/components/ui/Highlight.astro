@@ -1,0 +1,36 @@
+---
+type Tone = 'warm' | 'cool';
+type Size = 'sm' | 'md';
+
+interface Props {
+  tone?: Tone;
+  as?: 'div' | 'blockquote';
+  size?: Size;
+  class?: string;
+}
+
+const { tone = 'warm', as = 'div', size = 'md', class: extra = '' } = Astro.props as Props & { tone: Tone; as: 'div' | 'blockquote'; size: Size; class: string };
+
+const toneClasses: Record<Tone, string> = {
+  warm: 'border-l-accentWarm bg-[#FAEFE9]',
+  cool: 'border-l-indigo bg-[#EEF2FF]',
+};
+
+const sizeClasses: Record<Size, string> = {
+  sm: 'px-4 py-3 text-sm',
+  md: 'px-5 py-4',
+};
+
+const classes = ['border-l-[3px]', toneClasses[tone], sizeClasses[size], extra].filter(Boolean).join(' ');
+
+const Tag = as;
+---
+
+<Tag class={classes}>
+  {Astro.slots.has('eyebrow') && (
+    <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-1">
+      <slot name="eyebrow" />
+    </p>
+  )}
+  <slot />
+</Tag>

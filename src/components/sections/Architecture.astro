@@ -1,0 +1,35 @@
+---
+import Section from '../layout/Section.astro';
+import Container from '../layout/Container.astro';
+import TaskLifecycle from '@/components/diagrams/concepts/TaskLifecycle.astro';
+---
+
+<Section id="architecture" padY="xl">
+  <Container>
+    <div class="max-w-3xl mb-12">
+      <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-3">
+        RUN <span class="text-accentWarm">&middot;</span> CHECK <span class="text-accentWarm">&middot;</span> LEARN <span class="text-accentWarm">&middot;</span> CONVERGE
+      </p>
+      <h2 class="text-text mb-4 tracking-tight">
+        Every task is its own <span class="italic-emphasis">little engine.</span>
+      </h2>
+      <p class="text-lg text-textMuted font-light">
+        Tasks run, prove themselves with shell checks, and either converge or write a LEARN.md the next attempt reads. The loop is the whole architecture.
+      </p>
+    </div>
+
+    <TaskLifecycle />
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8 max-w-[960px] font-mono text-xs uppercase tracking-widest text-textDim">
+      <p>
+        <span class="text-statusOk">&check;</span> pass &rarr; converged
+      </p>
+      <p>
+        <span class="text-accentWarm">&times;</span> fail &rarr; LEARN.md
+      </p>
+      <p>
+        <span class="text-statusDelta">&Delta;</span> retry with context
+      </p>
+    </div>
+  </Container>
+</Section>

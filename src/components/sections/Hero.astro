@@ -1,0 +1,35 @@
+---
+import Container from '../layout/Container.astro';
+import GoalToDone from '@/components/diagrams/motifs/GoalToDone.astro';
+import brand from '@/.content/brand.json' with { type: 'json' };
+---
+
+<section id="hero" class="py-24 lg:py-32">
+  <Container>
+    <div class="grid lg:grid-cols-[1fr_460px] gap-10 lg:gap-16 items-center">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs uppercase tracking-widest text-textDim mb-6">
+          1 PLAYBOOK <span class="text-text">&middot;</span> &infin; RUNS <span class="text-text">&middot;</span> 0 BABYSITTING
+        </p>
+
+        <h1 class="text-text mb-6 leading-[1.02] tracking-tight">
+          Continuously verified <span class="italic-emphasis-strong">agent playbooks.</span>
+        </h1>
+
+        <p class="text-xl lg:text-2xl text-textMuted font-light mb-10 leading-relaxed">
+          A build system <span class="italic-emphasis">for long-running agents.</span> Write a playbook. The runtime fans it out, verifies every step, and converges to done.
+        </p>
+
+        <div class="flex flex-wrap gap-x-8 gap-y-3 items-baseline text-base">
+          <a href="#quickstart" class="text-text hover:text-accentWarm hover:underline underline-offset-4 font-medium transition-colors">Quickstart <span aria-hidden="true">&rarr;</span></a>
+          <a href={brand.examplesBase} target="_blank" rel="noopener noreferrer" class="text-text hover:text-accentWarm hover:underline underline-offset-4 font-medium transition-colors">Browse examples <span aria-hidden="true">&rarr;</span></a>
+          <a href={brand.github} target="_blank" rel="noopener noreferrer" class="text-text hover:text-accentWarm hover:underline underline-offset-4 font-medium transition-colors">Star on GitHub <span aria-hidden="true">&mdash;</span></a>
+        </div>
+      </div>
+
+      <div class="w-full">
+        <GoalToDone />
+      </div>
+    </div>
+  </Container>
+</section>

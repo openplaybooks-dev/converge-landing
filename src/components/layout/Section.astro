@@ -1,0 +1,13 @@
+---
+interface Props {
+  id?: string;
+  padY?: 'md' | 'lg' | 'xl';
+  noReveal?: boolean;
+}
+const { id, padY = 'lg', noReveal = false } = Astro.props;
+const padYClasses = { md: 'py-12', lg: 'py-20', xl: 'py-28' };
+const revealClass = noReveal ? '' : 'reveal-on-scroll';
+---
+<section id={id} class={`${padYClasses[padY]} ${revealClass}`}>
+  <slot />
+</section>

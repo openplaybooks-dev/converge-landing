@@ -1,0 +1,49 @@
+---
+export const prerender = true;
+import { getCollection, render } from 'astro:content';
+import MainLayout from '@/layouts/MainLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts
+    .filter((p) => !p.data.draft)
+    .map((p) => ({
+      params: { slug: p.id.replace(/\.mdx?$/, '') },
+      props: { post: p },
+    }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<MainLayout
+  page="blog"
+  title={`${post.data.title}: Converge`}
+  description={post.data.description}
+  ogImage={post.data.ogImage}
+>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 prose prose-headings:font-display prose-headings:font-medium prose-headings:text-text prose-headings:tracking-tight prose-p:text-textMuted prose-li:text-textMuted prose-strong:text-text prose-em:text-text prose-em:not-italic prose-em:[font-style:italic] prose-a:text-text prose-a:underline prose-a:underline-offset-4 prose-a:font-medium hover:prose-a:opacity-80 prose-pre:bg-bgCode prose-pre:rounded-none prose-pre:border prose-pre:border-border prose-code:text-text prose-code:bg-bgElev prose-code:rounded-none prose-code:px-1 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none">
+    <header class="not-prose mb-12">
+      <h1 class="text-text leading-tight tracking-tight">
+        {post.data.title}
+      </h1>
+      <p class="mt-4 text-textMuted text-lg">{post.data.description}</p>
+      <p class="mt-6 text-sm text-textDim font-mono uppercase tracking-widest">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+        </time>
+        <span class="mx-2">&middot;</span>
+        {post.data.author}
+      </p>
+    </header>
+
+    <Content />
+
+    <footer class="not-prose mt-16 pt-8 border-t border-border">
+      <a href="/blog" class="text-text hover:underline underline-offset-4 font-medium">
+        <span aria-hidden="true">&larr;</span> All posts
+      </a>
+    </footer>
+  </article>
+</MainLayout>

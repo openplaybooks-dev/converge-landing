@@ -1,0 +1,64 @@
+---
+import brand from '@/.content/brand.json' with { type: 'json' };
+
+const year = new Date().getFullYear();
+
+const cols = [
+  {
+    heading: 'Project',
+    links: [
+      { label: 'Docs',         href: `${brand.docsBase}/getting-started/why-converge.md`, external: true },
+      { label: 'Examples',     href: brand.examplesBase, external: true },
+      { label: 'Blog',         href: '/blog', external: false },
+      { label: 'Comparisons',  href: `${brand.docsBase}/comparisons.md`, external: true },
+    ],
+  },
+  {
+    heading: 'Community',
+    links: [
+      { label: 'GitHub',       href: brand.github, external: true },
+      { label: 'npm',          href: brand.npm, external: true },
+      { label: 'Contributing', href: 'https://github.com/openplaybooks-dev/converge/blob/main/CONTRIBUTING.md', external: true },
+      { label: 'Security',     href: 'https://github.com/openplaybooks-dev/converge/blob/main/SECURITY.md', external: true },
+    ],
+  },
+  {
+    heading: 'Resources',
+    links: [
+      { label: 'Getting started', href: `${brand.docsBase}/getting-started/`, external: true },
+      { label: 'Concepts',        href: `${brand.docsBase}/concepts/`, external: true },
+      { label: 'Reference',       href: `${brand.docsBase}/reference/`, external: true },
+      { label: 'Troubleshooting', href: `${brand.docsBase}/troubleshooting/`, external: true },
+    ],
+  },
+];
+---
+
+<footer class="bg-bg py-12 mt-32">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-8 md:grid-cols-4">
+    <div>
+      <p class="font-display font-medium text-text">{brand.name}</p>
+      <p class="text-sm text-textMuted mt-2 max-w-sm">{brand.tagline}</p>
+      <p class="text-xs font-mono text-textDim mt-3">v{brand.version}</p>
+    </div>
+
+    {cols.map((col) => (
+      <nav class="flex flex-col gap-2 text-sm">
+        <p class="text-textDim uppercase text-xs tracking-wide font-medium mb-2">{col.heading}</p>
+        {col.links.map((link) => (
+          <a
+            href={link.href}
+            class="text-textMuted hover:text-accentWarm transition-colors"
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+          >{link.label}</a>
+        ))}
+      </nav>
+    ))}
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-textDim">
+    <p>&copy; {year} {brand.name} &middot; MIT License</p>
+    <p>Built with Converge.</p>
+  </div>
+</footer>

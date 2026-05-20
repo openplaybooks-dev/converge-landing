@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# Reject the npm lockfile — this repo uses pnpm
+package-lock.json
+
+# Stale tooling markers (legacy from extraction)
+.verify-passed
+.wiped
+
+# Astro
+.astro/
+dist/
+
+# Cloudflare wrangler
+.wrangler/
+
+# Converge runtime journal (the project.yaml + playbooks stay tracked)
+.converge/journal/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Env
+.env
+.env.local
+.env.*.local

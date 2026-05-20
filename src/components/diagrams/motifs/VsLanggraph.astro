@@ -1,0 +1,66 @@
+---
+import DiagramFrame from '../primitives/DiagramFrame.astro';
+import LogicBox from '../primitives/LogicBox.astro';
+import TargetBullet from '../primitives/TargetBullet.astro';
+import FlowArrow from '../primitives/FlowArrow.astro';
+
+// vs LangGraph — inline in the FAQ answer.
+// Left cluster wrapped in .dg-cluster-busy (drift speeds up on hover).
+// Right cluster wrapped in .dg-cluster-calm (drift slows on hover).
+// The contrast carries the argument: graphs are busy; declare-done is calm.
+const VB_W = 500, VB_H = 80;
+
+// Left cluster
+const NODE_W = 44, NODE_H = 24;
+const NODE_Y = 16;
+const NODE_CY = NODE_Y + NODE_H / 2;
+const A_X = 10;
+const B_X = 78;
+const C_X = 146;
+
+// Divider
+const DIV_X = 250;
+
+// Right cluster
+const GOAL_W = 80, GOAL_H = 24;
+const CHECK_W = 80, CHECK_H = 24;
+const GOAL_X = 296;
+const CHECK_X = 408;
+---
+
+<DiagramFrame
+  viewBox={`0 0 ${VB_W} ${VB_H}`}
+  maxWidth={500}
+  title="They wire the graph vs you declare done"
+  desc="On the left, three nodes wired into a graph. On the right, a goal feeding a single check that proves it."
+>
+  {/* LEFT: graph wiring — busy on hover */}
+  <g class="dg-cluster-busy">
+    <LogicBox x={A_X} y={NODE_Y} w={NODE_W} h={NODE_H} label="a" mono={true} />
+    <LogicBox x={B_X} y={NODE_Y} w={NODE_W} h={NODE_H} label="b" mono={true} />
+    <LogicBox x={C_X} y={NODE_Y} w={NODE_W} h={NODE_H} label="c" mono={true} />
+
+    <FlowArrow d={`M ${A_X + NODE_W} ${NODE_CY} L ${B_X} ${NODE_CY}`} />
+    <FlowArrow d={`M ${B_X + NODE_W} ${NODE_CY} L ${C_X} ${NODE_CY}`} />
+    {/* back-edge curving below */}
+    <FlowArrow d={`M ${A_X + NODE_W / 2} ${NODE_Y + NODE_H} C ${A_X + NODE_W / 2} 58, ${C_X + NODE_W / 2} 58, ${C_X + NODE_W / 2} ${NODE_Y + NODE_H}`} />
+  </g>
+
+  <foreignObject x={10} y={62} width={230} height={14}>
+    <div class="dg-summary-caption">they wire the graph</div>
+  </foreignObject>
+
+  {/* Divider */}
+  <line x1={DIV_X} y1={10} x2={DIV_X} y2={70} stroke="var(--color-diagram-border)" stroke-dasharray="2 3" />
+
+  {/* RIGHT: declare done — calm on hover */}
+  <g class="dg-cluster-calm">
+    <TargetBullet x={GOAL_X} y={NODE_Y} w={GOAL_W} h={GOAL_H} label="done?" />
+    <FlowArrow d={`M ${GOAL_X + GOAL_W} ${NODE_CY} L ${CHECK_X} ${NODE_CY}`} />
+    <LogicBox x={CHECK_X} y={NODE_Y} w={CHECK_W} h={CHECK_H} label="check" status="passing" mono={true} />
+  </g>
+
+  <foreignObject x={296} y={62} width={194} height={14}>
+    <div class="dg-summary-caption">you declare done</div>
+  </foreignObject>
+</DiagramFrame>

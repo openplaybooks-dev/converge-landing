@@ -1,0 +1,60 @@
+---
+title: "What shipped in Converge 0.3"
+description: "Three months of work landed in 0.3: declarative spawn manifests, typed lessons, per-task cost telemetry, hot-reload classifier, distributed workers, and 20 RFCs charting the path to thousand-task multi-day runs."
+pubDate: 2026-05-15
+author: "Converge Team"
+tags: [release, changelog]
+---
+
+Converge 0.3 (latest: `0.3.2` on npm) is the first release that takes the framework's original premise — playbooks as durable artifacts that survive crashes — and stretches it toward the long horizon: thousand-task playbooks that run for days across multiple workers.
+
+The headlines:
+
+- **Declarative spawn manifests** — children are described in JSONL files committed to the journal, not synthesized in memory. Spawning is now auditable.
+- **Typed lessons** — `LEARN.md` carries structured failure shapes the strategy pipeline can dispatch on, not just freeform prose.
+- **Per-task cost telemetry** — every attempt records token spend by provider. `converge list` shows where the money went.
+- **Hot-reload classifier** — change a playbook mid-run; the runner re-classifies tasks without losing state.
+- **Distributed worker protocol** — early support for offloading task execution to remote workers (the underpinning for multi-host playbooks).
+- **20 RFCs** — public roadmap from `RFC-0001` (spawn-vars validation) through `RFC-0020` (container convergence), charting the path to thousand-task runs.
+
+## What this means for users
+
+If you've been using 0.2, the upgrade is a `pnpm install -g @openplaybooks/converge`. The playbook format is unchanged. The CLI surface is unchanged. Most of the work landed under `packages/core/`.
+
+What you'll actually notice:
+
+**1. Better failure analysis.** Typed lessons mean the strategy pipeline catches more failure shapes deterministically — no LLM round-trip to figure out that an input pattern matched nothing. Long playbooks finish faster and burn fewer tokens on known-shape failures. (Deep dive: [LEARN.md: what self-correction actually looks like](/blog/learn-md-self-correction).)
+
+**2. Cost visibility.** Every task attempt's `attempt.json` now carries provider, model, and token counts. Aggregate views in `converge list` and `converge watch` show where the spend went. If a 4-hour run cost $40, you can see exactly which tasks accounted for the top 20%.
+
+**3. Declarative containers.** Tasks that spawn dynamic children now emit a JSONL manifest the runner reads. The previous in-memory spawn was a debugging black box; the new manifest is `git diff`-able. (RFC-0021.)
+
+**4. New `converge apply` command.** Feed it a JSONL manifest and it materializes the corresponding tasks, no playbook re-compile needed. Used by `examples/deep-research` to bootstrap its frontier.
+
+## The roadmap
+
+The 20-RFC roadmap is published in [`docs/rfcs/`](https://github.com/openplaybooks-dev/converge/tree/main/docs/rfcs) — open public design docs, each numbered, each linked to its implementation PR. Highlights still landing:
+
+- **RFC-0007: distributed workers** — currently single-host; the protocol exists, the runtime is being hardened.
+- **RFC-0019: snapshot bundle manifest** — portable bundles so you can run a playbook on host A, snapshot, resume on host B.
+- **RFC-0018: cost guardrails** — budget caps that halt a run before it overshoots.
+
+The bet behind the roadmap is straightforward: the playbook format is stable, the runtime is the moving piece. Long playbooks reveal long-tail failure shapes; each RFC handles one shape.
+
+## Try it
+
+```bash
+npm install -g @openplaybooks/converge
+mkdir my-project && cd my-project
+converge init --skills
+converge add --from-example deep-research
+converge run
+```
+
+`deep-research` is the most fully exercised playbook in the repo — frontier search with quality gates, ~30–60 minutes per run, ~$2–5 in tokens depending on provider. It exercises the new spawn manifest, typed lessons, and cost telemetry end to end.
+
+## Source
+
+- [CHANGELOG](https://github.com/openplaybooks-dev/converge/blob/main/CHANGELOG.md)
+- [RFCs](https://github.com/openplaybooks-dev/converge/tree/main/docs/rfcs)
+- [Recent commits](https://github.com/openplaybooks-dev/converge/commits/main)
