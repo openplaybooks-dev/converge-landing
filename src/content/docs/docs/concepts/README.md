@@ -1,0 +1,42 @@
+---
+title: "Concepts"
+description: "The core ideas that distinguish Converge from other agent frameworks"
+sidebar:
+  order: 0
+---
+
+# Concepts
+
+Converge is built on one standard, one core pattern, and four supporting ideas. Each page is grounded in real code: every claim points at a file you can read.
+
+Read these in order if you're new; jump in if you know what you're looking for.
+
+## [The playbook](/docs/concepts/playbook)
+
+The foundational standard. A playbook is a complete specification for work: it defines the target state, the method, and the verification. Skills supply reusable execution techniques; playbooks compose them into runnable specifications. Every other concept builds on this. [Read the full page →](/docs/concepts/playbook)
+
+## [Convergence](/docs/concepts/convergence)
+
+The core pattern. Every task too large for a single step follows the same rhythm: **diverge, let children execute, converge.** A parent splits into sub-tasks, they run independently, and the parent integrates their results. In the DAG, a container becomes two nodes: `{id}-diverge` and `{id}-converge`. [Read the full page →](/docs/concepts/convergence)
+
+## Four supporting ideas
+
+1. **[Context interpolation](/docs/concepts/context-interpolation)**: tasks reference each other through files. Inputs and outputs are the interface contract; each task gets one focused slice while the pipeline stays consistent.
+2. **[Deterministic checks](/docs/concepts/deterministic-checks)**: verification is shell commands, not AI judgement. The contract for "done" is code that runs and returns 0 or 1.
+3. **[Dynamic work-breakdown](/docs/concepts/dynamic-work-breakdown)**: tasks spawn child tasks at runtime via Seed scripts. Scope emerges from the problem instead of being predeclared.
+4. **[Task self-correction](/docs/concepts/task-self-correction)**: when a check fails, a pipeline of named repair strategies tries to unblock the task. Different kinds of failures get different kinds of fixes.
+
+## Where these connect
+
+The concepts compose around the playbook and convergence:
+
+- **The playbook** is the container: the contract that declares tasks, their files, and their checks. Everything else executes within a playbook.
+- **Diverge→converge** is the structural pattern: how work fans out and integrates back.
+- **Checks** define what done means at each level; **Seed** lets the fan-out scale to data-dependent shapes; **context interpolation** keeps a multi-task pipeline coherent without shared memory; **task self-correction** is what happens when a check fails, dispatching the failure to a targeted repair before falling back to retry.
+- A failing check produces a `LEARN.md`. That file is the input to the next attempt: that's context interpolation in its smallest form. If a strategy claims the failure first, you never see the LEARN.md path; if no strategy claims it, the AI takes over with the carried-forward analysis.
+
+If you want the operational side instead, see [Guides](/docs/guides/) for problem-shaped how-tos or [Reference](/docs/reference/) for schema-level detail.
+
+If you want the engineering case rather than the user model: the navigator graph, the strategy catalog, the correctness primitives that make this safe to run unattended: see [Advanced](/docs/advanced/).
+
+For the canonical name index — every API, CLI verb, env var, on-disk path, frontmatter field, and concept that's current today, plus a legacy→canonical drift table with ready-to-run greps — see [GLOSSARY.md](/docs/GLOSSARY).

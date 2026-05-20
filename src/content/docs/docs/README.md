@@ -1,0 +1,35 @@
+---
+title: "Documentation"
+description: "Agent harnessing and orchestration for complex, repeatable, verifiable AI workflows."
+---
+
+# Converge documentation
+
+> Autonomous AI Agent Playbooks: for workflows that need to be complex, repeatable, and verifiable.
+
+Converge is a TypeScript framework for authoring **autonomous playbooks**: long-running AI agent projects whose tasks form a graph, whose outputs and checks live on disk, and whose runtime state is recorded in `.converge/journal/`.
+
+This directory is the canonical documentation. Every page is plain markdown: readable on GitHub, in your editor, or via the published Starlight site.
+
+## Start here
+
+- **[Getting Started](/docs/getting-started/)**: install and ship your first playbook in five minutes.
+- **[Examples gallery](/docs/examples/)**: the shipped example playbooks in [`examples/`](/examples/).
+- **[Guides](/docs/guides/)**: problem-shaped how-tos ("research a topic deeply", "build a software project").
+
+## Go deeper / get unstuck
+
+- **[Troubleshooting](/docs/troubleshooting/)**: symptom-indexed fixes for stuck runs.
+- **[Reference](/docs/reference/)**: every CLI command and config schema.
+- **[Concepts](/docs/concepts/)**: the mental model behind the framework.
+
+## How this directory is organized
+
+| Section | What's in it |
+|---|---|
+| [`getting-started/`](/docs/getting-started/) | Linear path from "what is this" to "your first playbook works." |
+| [`examples/`](/docs/examples/) | Pointers into [`/examples/`](/examples/): copy one and tweak. |
+| [`guides/`](/docs/guides/) | Problem-shaped how-tos. Pick by your situation. |
+| [`troubleshooting/`](/docs/troubleshooting/) | Symptom-indexed entries. Search for your error message. |
+| [`reference/`](/docs/reference/) | Schema-level detail for every config file and CLI command. |
+| [`concepts/`](/docs/concepts/) | The framework's defining ideas, each grounded in real code. |
